@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Performance by Region · TOP500 Explorer</title>
+  <title><!-- title --> · TOP500 Explorer</title>
   <link rel="stylesheet" href="/css/style.css">
   <script src="/htmx.min.js" defer></script>
 </head>
 <body>
-  <aside>
+  <aside hx-boost="true" hx-sync="body:replace">
     <a class="brand" href="/"><i aria-hidden="true"></i>TOP500 <span>Explorer</span></a>
     <nav aria-label="Reports">
-      <a href="/rmax-by-region" aria-current="page"><i aria-hidden="true"></i>Performance by Region</a>
+      <a href="/rmax-by-region" data-report="region"><i aria-hidden="true"></i>Performance by Region</a>
+      <a href="/systems-by-segment" data-report="segment"><i class="segments" aria-hidden="true"></i>Systems by Segment</a>
     </nav>
   </aside>
   <main>
