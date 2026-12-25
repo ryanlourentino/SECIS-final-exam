@@ -1,0 +1,19 @@
+const express = require('express');
+const path = require('node:path');
+const region = require('./routes/region');
+
+const app = express();
+
+app.get('/', (req, res) => res.redirect('/rmax-by-region'));
+app.get('/rmax-by-region', region);
+app.get('/htmx.min.js', (req, res) => {
+  res.sendFile(require.resolve('htmx.org/dist/htmx.min.js'));
+});
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  res.status(500).send('Could not load the report. Please try again.');
+});
+
+app.listen(3000, () => console.log('TOP500 Explorer listening on port 3000'));

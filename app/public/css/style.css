@@ -1,0 +1,124 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f5f7fb;
+  color: #162741;
+  font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 236px;
+  background: #101f38;
+  color: white;
+  padding: 32px 16px;
+}
+a { color: inherit; text-decoration: none; }
+.brand, nav a { display: flex; align-items: center; }
+.brand { font-size: 19px; font-weight: 700; padding-left: 9px; }
+.brand span { font-weight: 400; margin-left: 5px; color: #cad7eb; }
+.brand i {
+  width: 24px;
+  height: 23px;
+  margin-right: 11px;
+  transform: skew(-16deg);
+  background: linear-gradient(90deg, #4f82fa 25%, transparent 25% 37%, #78acff 37% 62%, transparent 62% 74%, #a6dcff 74%);
+}
+nav { margin-top: 46px; }
+nav a { border-radius: 7px; padding: 12px 16px; gap: 13px; font-weight: 600; }
+nav a[aria-current] { background: #285fdb; }
+nav i {
+  width: 4px;
+  height: 11px;
+  margin: 6px 7px 0;
+  background: white;
+  box-shadow: -6px 4px white, 6px -4px white;
+  clip-path: inset(-5px -7px 0);
+}
+main { margin-left: 236px; padding: 42px clamp(22px, 4vw, 72px); }
+#report { max-width: 1240px; margin: auto; }
+.report-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 20px;
+  padding: 20px 22px;
+  background: white;
+  border: 1px solid #dfe5ed;
+  border-radius: 12px;
+}
+.report-intro { flex: 1 1 330px; }
+.report-intro p { max-width: 60ch; margin: 7px 0 0; color: #52627c; }
+h1 { margin: 0; font-size: 32px; letter-spacing: -1px; }
+label, thead { color: #52627c; font-size: 14px; }
+.edition-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: flex-end;
+  gap: 14px 22px;
+  margin-left: auto;
+}
+.edition-picker label, #edition-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #52627c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.edition-picker select, .month-options a, .all-editions a {
+  min-height: 39px;
+  font: inherit;
+  border-radius: 7px;
+}
+.edition-picker select {
+  min-width: 96px;
+  padding: 6px 10px;
+  background: white;
+  color: inherit;
+  border: 1px solid #c8d2e1;
+}
+.month-options { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: #edf2fa; }
+.month-options a, .all-editions a { display: inline-flex; align-items: center; padding: 6px 12px; font-weight: 600; }
+.month-options a { min-height: 33px; }
+.month-options a:hover, .all-editions a:hover { background: #dce8fd; }
+.month-options a[aria-current], .all-editions a[aria-current] { background: #285fdb; color: white; }
+.all-editions { color: #2456af; }
+.edition-picker :focus-visible { outline: 2px solid #2456af; outline-offset: 2px; }
+.edition {
+  background: white;
+  border: 1px solid #dfe5ed;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+h2 { margin: 0; padding: 20px 24px; font-size: 20px; letter-spacing: -.4px; }
+h2 span { margin-left: 10px; color: #60718a; font-size: 14px; font-weight: 400; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+th, td { padding: 15px 22px; border-top: 1px solid #e7ebf1; white-space: nowrap; }
+th { font-weight: 600; }
+th:first-child { text-align: left; white-space: normal; width: 42%; min-width: 220px; }
+tbody th { font-weight: 400; }
+thead, tbody tr:nth-child(even) { background: #f8fafd; }
+tbody tr:hover { background: #eef4ff; }
+.share { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #485a77; min-width: 140px; }
+meter { width: clamp(78px, 9vw, 145px); height: 14px; }
+meter::-webkit-meter-bar { background: #e7edf7; border: 0; }
+meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
+@media (max-width: 1100px) {
+  aside { position: static; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px; }
+  nav { margin: 0; }
+  main { margin: 0; padding: 24px 16px; }
+  th, td { padding: 12px; }
+}
+@media (max-width: 700px) {
+  h1 { font-size: 26px; }
+  .report-header { padding: 16px; }
+  .edition-picker { justify-content: flex-start; gap: 10px 14px; margin-left: 0; }
+  h2 { padding: 16px 12px; }
+  table { font-size: 14px; }
+  th:first-child { min-width: 140px; }
+}

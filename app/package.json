@@ -1,0 +1,13 @@
+{
+  "name": "secis-top500-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "htmx.org": "^2.0.6",
+    "mysql2": "^3.14.0"
+  }
+}
