@@ -66,7 +66,7 @@ function resultTable(rows, earlier, later) {
       ? `<span class="${row.category}">${labels[row.category]}</span>`
       : rankChange(row.movement);
     return `<tr>
-      <th scope="row"><a class="history-link" href="/ranking-history?system_id=${row.system_id}"
+      <th scope="row"><a class="history-link" href="/ranking-history?system_id=${row.system_id}&amp;list_id=${row.new_rank === null ? earlier.list_id : later.list_id}"
         hx-boost="true" hx-target="body" hx-swap="innerHTML show:top"
         title="${escapeText(row.computer)}">${escapeText(row.computer.split(',')[0])}</a>
         <small>System ${row.system_id}</small></th>

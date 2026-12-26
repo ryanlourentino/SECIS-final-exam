@@ -360,3 +360,41 @@ a.bar-row:hover, .top-systems h2 a:hover { color: var(--blue); text-decoration: 
   .pager > *, .status-links a { font-size: 13px; padding: 7px 6px; }
   .comparison-page h2 { padding-bottom: 4px; }
 }
+
+/* Edition-specific specifications in Ranking History */
+#system-details { container-type: inline-size; margin-bottom: 20px; scroll-margin-top: 16px; }
+#system-details header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding: 15px 22px; border-bottom: 1px solid var(--line);
+}
+#system-details h2 { padding: 0; font-size: 17px; }
+#system-details .edition-picker { align-items: center; gap: 10px; }
+#system-details label { margin: 0; }
+#system-details select { font-size: 14px; }
+#system-details p { margin: 14px 22px 0; color: var(--muted); overflow-wrap: anywhere; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr 1.18fr; padding: 20px 0; font-size: 14px; }
+.spec-grid section { padding: 0 22px; min-width: 0; }
+.spec-grid section + section { border-left: 1px solid var(--line); }
+.spec-grid h3 {
+  margin: 0 0 12px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .8px; color: var(--blue); font-weight: 650;
+}
+.spec-grid dl { margin: 0; display: grid; gap: 9px; }
+.spec-grid dl div, .efficiency { display: flex; justify-content: space-between; gap: 10px; }
+.spec-grid dt, .efficiency span { color: var(--muted); flex: none; }
+.spec-grid dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; }
+.efficiency { margin-top: 9px; flex-wrap: wrap; row-gap: 4px; }
+.efficiency strong { color: var(--blue); }
+.efficiency meter { width: 100%; height: 12px; accent-color: var(--blue); }
+.source-warning { color: #934109; font-size: 13px; }
+@container (max-width: 920px) {
+  .spec-grid { grid-template-columns: 1fr 1fr; gap: 18px 0; }
+  .spec-grid section:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+}
+@container (max-width: 580px) {
+  #system-details header { padding: 15px; }
+  #system-details .edition-picker { margin: 0; justify-content: space-between; width: 100%; }
+  .spec-grid { grid-template-columns: 1fr; gap: 15px; padding: 15px 0; }
+  .spec-grid section { padding: 0 15px; }
+  .spec-grid section + section { border-left: 0; border-top: 1px solid var(--line); padding-top: 15px; }
+}
