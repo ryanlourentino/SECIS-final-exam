@@ -126,6 +126,45 @@ meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
 .sites td:first-child { text-align: left; color: #52627c; }
 .sites th:nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; }
 #site-country { max-width: 100%; }
+.rank-form {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid #e7ebf1;
+}
+.rank-form label { font-size: 13px; font-weight: 600; }
+.rank-form input, .rank-form button, .rank-form a {
+  display: block;
+  border-radius: 7px;
+  font: 600 15px/23px "Segoe UI", Arial, sans-serif;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+}
+.rank-form input {
+  margin-top: 5px;
+  width: 122px;
+  padding-inline: 10px;
+  color: #162741;
+  font-weight: 400;
+  border-color: #c8d2e1;
+}
+.rank-form button { background: #285fdb; color: white; cursor: pointer; }
+.rank-form button:hover { background: #1b4ebf; }
+.rank-form a { color: #2456af; background: #edf2fa; }
+.rank-form a:hover { background: #dce8fd; }
+.rank-form [role="alert"] { flex-basis: 100%; color: #a02322; margin: 0; }
+.ranks h2 { padding-bottom: 4px; }
+.ranks p { margin: 0 24px 18px; color: #52627c; }
+.ranks table { text-align: left; }
+.ranks th:first-child { width: 66px; min-width: 0; font-weight: 600; }
+.ranks td { white-space: normal; overflow-wrap: anywhere; }
+.ranks td:nth-child(2) { width: 42%; }
+.ranks small { display: block; margin-top: 5px; font-size: 13px; color: #52627c; }
+.ranks tr > :last-child { text-align: right; white-space: nowrap; }
+.ranks td, .ranks th { padding-inline: 14px; }
 @media (max-width: 1100px) {
   aside { position: static; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px; }
   nav { margin: 0; flex-direction: row; flex-wrap: wrap; }
@@ -133,12 +172,39 @@ meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
   main { margin: 0; padding: 24px 16px; }
   th, td { padding: 12px; }
 }
+@media (max-width: 820px) {
+  .ranks thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ranks tbody, .ranks table { display: block; }
+  .ranks tr {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 5px;
+    padding: 16px 12px;
+    border-top: 1px solid #e7ebf1;
+  }
+  .ranks th, .ranks td { border: 0; padding: 0; }
+  .ranks th:first-child { width: auto; color: #2456af; }
+  .ranks th:first-child::before { content: '#'; }
+  .ranks td:nth-child(2) { width: auto; font-weight: 600; margin-bottom: 6px; }
+  .ranks small { font-weight: 400; }
+  .ranks td[data-label] {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: right;
+    font-size: 13px;
+  }
+  .ranks td[data-label]::before { content: attr(data-label); color: #52627c; }
+}
 @media (max-width: 700px) {
   h1 { font-size: 26px; }
   .report-header { padding: 16px; }
   .edition-picker { justify-content: flex-start; gap: 10px 14px; margin-left: 0; }
   h2 { padding: 16px 12px; }
-  .sites p { margin-inline: 12px; }
+  .sites p, .ranks p { margin-inline: 12px; }
+  .rank-form label { flex: 1 1 40%; min-width: 0; }
+  .rank-form input { width: 100%; }
   .sites th:last-child { white-space: normal; overflow-wrap: anywhere; }
   .sites th:nth-child(2) { min-width: 115px; }
   .sites th:first-child { width: 64px; min-width: 64px; }

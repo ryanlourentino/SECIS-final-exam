@@ -15,8 +15,12 @@ function filterLink(label, href, active) {
 
 function editionControls(report, editions, year, selected) {
   const reportPath = report.path;
-  const countryId = report.country?.country_id;
-  const countryParam = countryId ? `&amp;country_id=${countryId}` : '';
+  // Carry the applied filters through both month links and year changes.
+  const filters = Object.entries(report.filters ?? {});
+  const params = filters.map(([key, value]) => `&amp;${key}=${encodeURIComponent(value)}`).join('');
+  const hidden = filters.map(([key, value]) =>
+    `<input type="hidden" name="${key}" value="${escapeText(String(value))}">`
+  ).join('');
   const years = [...new Set(editions.map(edition => edition.year))];
   const options = years.map(value =>
     `<option value="${value}"${value === year ? ' selected' : ''}>${value}</option>`
@@ -25,14 +29,14 @@ function editionControls(report, editions, year, selected) {
     .slice().sort((a, b) => a.month - b.month)
     .map(edition => filterLink(
       monthFormat.format(new Date(edition.year, edition.month - 1)),
-      `${reportPath}?list_id=${edition.list_id}${countryParam}`,
+      `${reportPath}?list_id=${edition.list_id}${params}`,
       edition === selected
     )).join('');
 
   return `<div class="edition-picker">
   ${report.extraControls ? report.extraControls(selected) : ''}
   <form action="${reportPath}" method="get" hx-get="${reportPath}" hx-trigger="change, submit">
-    ${countryId ? `<input type="hidden" name="country_id" value="${countryId}">` : ''}
+    ${hidden}
     <label for="edition-year">Year</label>
     <select id="edition-year" name="year">${options}</select>
     <noscript><button type="submit">Apply year</button></noscript>
@@ -66,7 +70,8 @@ function editionReport(report) {
       results = await report.results(selected);
     }
 
-    const controls = editionControls(report, editions, year, selected);
+    let controls = editionControls(report, editions, year, selected);
+    if (selected && report.searchForm) controls += report.searchForm(selected);
     sendReport(req, res, report, controls, results);
   };
 }

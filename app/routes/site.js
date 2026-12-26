@@ -64,7 +64,7 @@ module.exports = async function site(req, res) {
     title: 'Supercomputers by Site',
     description: 'See how many ranked systems each site hosts. Site IDs distinguish sites with the same name.',
     allowAll: false,
-    country,
+    filters: { country_id: country.country_id },
     extraControls: edition => countryPicker(countries, country, edition),
     results: edition => siteTable(country, edition)
   });
