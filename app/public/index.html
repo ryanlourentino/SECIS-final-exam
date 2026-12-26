@@ -5,27 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><!-- title --> · TOP500 Explorer</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="/navigation.js" defer></script>
   <script src="/htmx.min.js" defer></script>
 </head>
 <body>
+  <header class="topbar">
+    <button type="button" id="toggle-nav" aria-controls="reports" aria-expanded="true" aria-label="Collapse sidebar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5h18M3 12h18M3 19h18"/>
+      </svg>
+    </button>
+    <a class="brand" href="/"><i aria-hidden="true"></i>TOP500 Explorer</a>
+  </header>
+  <div class="nav-backdrop" aria-hidden="true"></div>
   <aside hx-boost="true" hx-sync="body:replace">
-    <a class="brand" href="/"><i aria-hidden="true"></i>TOP500 <span>Explorer</span></a>
-    <nav aria-label="Reports">
-      <a href="/rmax-by-region" data-report="region"><i aria-hidden="true"></i>Performance by Region</a>
-      <a href="/systems-by-segment" data-report="segment"><i class="segments" aria-hidden="true"></i>Systems by Segment</a>
+    <nav id="reports" aria-label="Reports">
+      <span class="group-title">Reports</span>
+      <a href="/rmax-by-region" data-report="region"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17v-6m7 6V3m7 14V7" stroke-width="3"/></svg><span>Performance by Region</span></a>
+      <a href="/systems-by-segment" data-report="segment"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 9 5-9 5-9-5zM1 11l9 5 9-5M1 15l9 5 9-5"/></svg><span>Systems by Segment</span></a>
       <a href="/countries-by-continent" data-report="continent"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/>
-      </svg>Countries by Continent</a>
+      </svg><span>Countries by Continent</span></a>
       <a href="/systems-by-site" data-report="site"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M1 18h18M3 18V2h9v16m0-10h5v10M6 6h3M6 10h3M6 14h3"/>
-      </svg>Systems by Site</a>
+      </svg><span>Systems by Site</span></a>
       <a href="/search-by-rank" data-report="rank"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/>
-      </svg>Search by Rank</a>
+      </svg><span>Search by Rank</span></a>
+      <span class="group-title">Analysis</span>
+      <a href="/ranking-history" data-report="history"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M2 2v16h16M5 13l4-5 4 3 5-7"/>
+      </svg><span>Ranking History</span></a>
     </nav>
   </aside>
   <main>
     <!-- report -->
   </main>
+  <footer class="academic-footer">
+    <div>
+      <strong>© 2026 Ryan Lourentino · M11505803</strong>
+      <div>Software Engineering in Construction Information Systems — Final Exam</div>
+      <div>National Taiwan University of Science and Technology</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://www.top500.org/lists/top500/" target="_blank" rel="noopener noreferrer">TOP500 ↗</a>
+      <a href="https://github.com/ryanlourentino/SECIS-final-exam" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </footer>
 </body>
 </html>

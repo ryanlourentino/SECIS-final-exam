@@ -33,7 +33,7 @@ async function rankTable(edition, min, max) {
 
   const body = rows.map(row => `<tr>
     <th scope="row">${row.rank}</th>
-    <td>${escapeText(row.computer)}<small>${escapeText(row.site_name)}</small></td>
+    <td><a class="history-link" href="/ranking-history?system_id=${row.system_id}" hx-boost="true" hx-target="body" hx-swap="innerHTML show:top">${escapeText(row.computer)}</a><small>${escapeText(row.site_name)}</small></td>
     <td data-label="Manufacturer">${escapeText(row.manufacturer)}</td>
     <td data-label="Country">${escapeText(row.country_name)}</td>
     <td data-label="Rₘₐₓ (TFlop/s)">${performanceFormat.format(row.rmax_tflops)}</td>

@@ -5,6 +5,7 @@ const segment = require('./routes/segment');
 const continent = require('./routes/continent');
 const site = require('./routes/site');
 const rank = require('./routes/rank');
+const { history, search } = require('./routes/history');
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.get('/systems-by-segment', segment);
 app.get('/countries-by-continent', continent);
 app.get('/systems-by-site', site);
 app.get('/search-by-rank', rank);
+app.get('/ranking-history', history);
+app.get('/ranking-history/search', search);
 app.get('/htmx.min.js', (req, res) => {
   res.sendFile(require.resolve('htmx.org/dist/htmx.min.js'));
 });
