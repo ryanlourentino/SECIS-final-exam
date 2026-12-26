@@ -1,10 +1,58 @@
-# SECIS-final-exam
+# TOP500 Explorer
 
-Software Engineering in Construction Management - Final Exam
+**Software Engineering in Construction Information Systems — Final Exam**
+
+Ryan Lourentino · M11505803 · National Taiwan University of Science and Technology (NTUST)
+
+![Node.js 22](docs/badges/node.svg) ![Express 5](docs/badges/express.svg) ![MySQL 8.4](docs/badges/mysql.svg) ![HTMX 2](docs/badges/htmx.svg) ![Docker Compose](docs/badges/docker.svg)
+
+Explore 9,000 rankings across 18 TOP500 editions. Compare regional performance, find the systems at a particular site, or follow one computer as its rank and hardware change.
+
+[Quick start](#quick-start) · [ER diagram](#21-physical-entity-relationship-diagram) · [SQL and ETL](#4-database-implementation-and-etl) · [Feature guide](#53-required-features) · [Verification](#8-testing-and-verification)
+
+[![November 2026 dashboard with 500 systems, 47 countries, 284 sites and the performance trend since June 2018](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+
+## Quick Start
+
+Install Git and start Docker Desktop or Docker Engine with Docker Compose. The first build needs internet access to download the images and application dependencies.
+
+**1. Clone the repository.**
+
+```bash
+git clone https://github.com/ryanlourentino/SECIS-final-exam.git
+```
+
+**2. Open a terminal in the cloned `SECIS-final-exam` folder** containing [compose.yaml](compose.yaml) and run the application.
+
+```bash
+docker compose up
+```
+
+When the app reports `TOP500 Explorer listening on port 3000`, open **[http://localhost:3100](http://localhost:3100)**. Docker maps port 3100 on your computer to port 3000 inside the app container.
+
+Compose installs the Node.js packages and initializes MySQL automatically. The default setup needs no local Node.js or MySQL installation, environment file, or manual SQL import.
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Database Design](#2-database-design)
+3. [Database Normalization](#3-database-normalization)
+4. [Database Implementation and ETL](#4-database-implementation-and-etl)
+5. [Three-Tier Web Application](#5-three-tier-web-application)
+6. [Docker Compose Deployment](#6-docker-compose-deployment)
+7. [Project Structure](#7-project-structure)
+8. [Testing and Verification](#8-testing-and-verification)
+9. [References](#9-references)
 
 ## 1. Project Overview
 
-This project uses the TOP500 supercomputer dataset provided in `data.tsv`. The database stores historical supercomputer rankings, performance measurements, installation sites, and geographical information.
+### 1.1 Project Description
+
+TOP500 Explorer connects a browser interface to a normalized MySQL database through Express. The same system can appear in several editions. Each appearance records the rank, performance, hardware and site reported for that edition. This makes it possible to distinguish a change in rank from a change in configuration.
+
+### 1.2 Dataset Information
+
+The [exam dataset](data.tsv) contains 500 entries per edition from June 2018 through November 2026. Dates, ranks, region labels and benchmark values follow the supplied file. The table counts distinct systems and locations across **all** editions, while the dashboard summarizes **one** edition at a time.
 
 | Dataset information | Total |
 |---|---:|
@@ -15,6 +63,17 @@ This project uses the TOP500 supercomputer dataset provided in `data.tsv`. The d
 | Installation sites | 522 |
 | Countries after normalization | 49 |
 | Continents | 6 |
+
+### 1.3 Technologies
+
+| Technology | Role |
+|---|---|
+| HTML, CSS and HTMX 2 | Present reports and update results when a filter changes |
+| Node.js 22 and Express 5 | Validate requests and render pages or HTML fragments |
+| MySQL 8.4, SQL and mysql2 | Import, normalize and query the dataset |
+| Docker and Docker Compose | Build the app and coordinate startup with MySQL |
+| Git and GitHub | Track database, feature and deployment commits |
+| Mermaid | Document relationships, functional dependencies and application architecture |
 
 ## 2. Database Design
 
@@ -177,11 +236,16 @@ The seven normalized tables preserve all 17 source attributes and resolve all ma
 
 ## 4. Database Implementation and ETL
 
+> **Docker Compose runs this import automatically on first startup.** The SQL below documents the process. If you followed [Quick Start](#quick-start), skip the manual setup and command in Section 4.1.
+
 The [MySQL script](top500-etl.sql) imports the 17 columns of [data.tsv](data.tsv) into the seven tables in Section 2. The SQL blocks below follow execution order. Sections 4.4 through 4.6 share a stored procedure, so run the complete script in one MySQL client session.
 
 ### 4.1 Database Preparation
 
 Use MySQL 8.4 with empty target tables. The script creates `top500_exam` if needed, selects UTF-8 with exact label comparisons, and enables strict validation.
+
+<details>
+<summary>Optional manual setup for a separate, empty MySQL database</summary>
 
 Make `data.tsv` readable by the MySQL server at `/var/lib/mysql-files/data.tsv`. If the server uses a different import directory, check `secure_file_priv` and adjust the path in Section 4.3 and the script. The import account needs permission to read server-side files, create the database, tables and stored procedure, and load and verify the records.
 
@@ -190,6 +254,8 @@ Run this command from the project folder in a fresh session. Stop on the first e
 ```text
 mysql --user=YOUR_MYSQL_USER --password --execute="source top500-etl.sql"
 ```
+
+</details>
 
 ```sql
 -- Create a dedicated database with exact comparisons for source labels.
@@ -586,3 +652,266 @@ The MySQL 8.4.13 test import produced the following counts. All 9,000 entries pa
 | `country_alias` | 51 | 51 |
 | `site_edition` | 4,162 | 4,162 |
 | `ranked_entry` | 9,000 | 9,000 |
+
+## 5. Three-Tier Web Application
+
+### 5.1 System Architecture
+
+The browser renders the presentation tier. The two Compose services run the application and data tiers.
+
+```mermaid
+flowchart TB
+    UI["Presentation · Browser<br/>HTML, CSS and HTMX"]
+    APP["Application · Node.js and Express<br/>Routes and report components"]
+    DB[("Data · MySQL 8.4<br/>Seven normalized tables")]
+    UI -->|HTTP request| APP
+    APP -->|HTML page or fragment| UI
+    APP -->|SQL with bound parameters| DB
+    DB -->|Query results| APP
+```
+
+### 5.2 Application Workflow
+
+For example, choosing ranks 1–5 sends the edition and range to the [Express route](app/routes/rank.js). The route validates the bounds and passes them to the [rank query](app/queries/rank.sql). MySQL joins each ranking to the site for that edition and resolves the country name. Express renders the rows and HTMX replaces the report on the page.
+
+[Application entry point](app/app.js) · [Database connection](app/db.js) · [Shared report renderer](app/report.js) · [Edition controls](app/edition-report.js) · [Page layout](app/public/index.html)
+
+### 5.3 Required Features
+
+| Exam requirement | Sidebar report | Route |
+|---|---|---|
+| 1. Sum Rₘₐₓ by region and list | [Performance by Region](#1-performance-by-region) | `/rmax-by-region` |
+| 2. Count systems by segment | [Systems by Segment](#2-systems-by-segment) | `/systems-by-segment` |
+| 3. List countries on a continent | [Countries by Continent](#3-countries-by-continent) | `/countries-by-continent` |
+| 4. Count systems by site for a country and list | [Systems by Site](#4-systems-by-site) | `/systems-by-site` |
+| 5. Search a list by rank range | [Search by Rank](#5-search-by-rank) | `/search-by-rank` |
+
+#### 1. Performance by Region
+
+Select an edition or **All editions**. The report sums measured LINPACK performance (Rₘₐₓ) in TFlop/s for each region and sorts regions by descending total within each edition.
+
+[Express route](app/routes/region.js) · [SQL query](app/queries/region.sql)
+
+<details>
+<summary>View screenshot — November 2026 regional totals and each region’s share of performance</summary>
+
+![November 2026 regional totals and each region’s share of performance](docs/screenshots/performance-by-region.png)
+
+</details>
+
+#### 2. Systems by Segment
+
+Choose an edition to count systems by the segment of their host site. The largest group appears first. The total provides a check against the 500 entries in the edition.
+
+[Express route](app/routes/segment.js) · [SQL query](app/queries/segment.sql)
+
+<details>
+<summary>View screenshot — November 2026 segment counts led by Research with 150 systems</summary>
+
+![November 2026 segment counts led by Research with 150 systems](docs/screenshots/systems-by-segment.png)
+
+</details>
+
+#### 3. Countries by Continent
+
+Select a continent to list its countries alphabetically across the full dataset. The query uses the standardized country names from Section 3.3.
+
+[Express route](app/routes/continent.js) · [SQL query](app/queries/countries.sql)
+
+<details>
+<summary>View screenshot — Countries represented in Asia across all editions</summary>
+
+![Countries represented in Asia across all editions](docs/screenshots/countries-by-continent.png)
+
+</details>
+
+#### 4. Systems by Site
+
+Select a country and an edition to see the sites with the most systems first. The query groups by site ID so two sites with the same name remain separate.
+
+[Express route](app/routes/site.js) · [SQL query](app/queries/sites.sql)
+
+<details>
+<summary>View screenshot — Taiwan in November 2026 with 11 systems across seven sites</summary>
+
+![Taiwan in November 2026 with 11 systems across seven sites](docs/screenshots/systems-by-site.png)
+
+</details>
+
+#### 5. Search by Rank
+
+Choose an edition and enter a minimum and maximum rank from 1 to 500. The results include both endpoints and start with the best rank. Selecting a computer opens its ranking history.
+
+[Express route](app/routes/rank.js) · [SQL query](app/queries/rank.sql)
+
+<details>
+<summary>View screenshot — Ranks 1 through 5 in the November 2026 list</summary>
+
+![Ranks 1 through 5 in the November 2026 list](docs/screenshots/search-by-rank.png)
+
+</details>
+
+### 5.4 Additional Features
+
+#### Overview Dashboard
+
+The [opening dashboard](#top500-explorer) at `/` or `/overview` shows system, country and site counts, total Rₘₐₓ, the performance trend, segment distribution, leading countries and manufacturers, and the top five computers. Select a point on the trend to change editions or a country to see its sites.
+
+[Overview route](app/routes/overview.js) · [Edition totals](app/queries/overview-summary.sql) · [Countries](app/queries/top-countries.sql) · [Manufacturers](app/queries/top-manufacturers.sql)
+
+#### 6. Ranking History
+
+Search by system ID, computer, manufacturer or site. The chart follows the same system ID over time, with rank 1 at the top. A missing edition breaks the line. The summary shows the best rank, latest rank, number of appearances and first listing in this dataset.
+
+`/ranking-history` · [Express route](app/routes/history.js) · [SQL query](app/queries/system-history.sql) · [Search query](app/queries/search-systems.sql) · [Summary query](app/queries/system-summary.sql) · [Chart](app/components/ranking-chart.js)
+
+<details>
+<summary>View screenshot — System 180047 with ten appearances and a best rank of 1</summary>
+
+![System 180047 with ten appearances and a best rank of 1](docs/screenshots/ranking-history.png)
+
+</details>
+
+#### 7. Edition Comparison
+
+Choose an earlier and a later edition. The query matches systems by ID. A lower numerical rank means **improved**, a higher one means **declined**, and equal ranks mean **unchanged**. Together these groups make up **retained**. A system found only in the later list **entered** and one found only in the earlier list **exited**. These labels refer to the selected pair.
+
+Filter by category or page through 25 systems at a time. Selecting an exited system opens its earlier details. Other systems open on the later edition.
+
+`/edition-comparison` · [Express route](app/routes/comparison.js) · [SQL query](app/queries/edition-comparison.sql) · [Pair matching](app/queries/comparison-pairs.sql) · [Category totals](app/queries/comparison-summary.sql)
+
+<details>
+<summary>View screenshot — Three systems that improved from June to November 2026</summary>
+
+![Three systems that improved from June to November 2026](docs/screenshots/edition-comparison.png)
+
+</details>
+
+#### 8. Supercomputer Details
+
+In **Ranking History**, pick an edition from the details card or select a date in the results table. The card shows the reported manufacturer, cores, segment, year appeared, location and performance for that edition. The full history stays visible.
+
+**Efficiency = 100 × Rₘₐₓ / Rₚₑₐₖ**, where Rₚₑₐₖ is the theoretical peak. Two source rows report Rₘₐₓ above Rₚₑₐₖ. The card flags these rows and preserves the original values.
+
+`/ranking-history` · [Express route](app/routes/history.js) · [SQL query](app/queries/system-details.sql) · [Details card](app/components/system-details.js)
+
+<details>
+<summary>View screenshot — June 2024 details for system 180047 showing 8,699,904 cores and 70.3% efficiency</summary>
+
+![June 2024 details for system 180047 showing 8,699,904 cores and 70.3% efficiency](docs/screenshots/supercomputer-details.png)
+
+</details>
+
+## 6. Docker Compose Deployment
+
+### 6.1 Prerequisites
+
+Follow [Quick Start](#quick-start) from the repository root. The default configuration is intended for local evaluation. If port 3100 is occupied, set `TOP500_PORT` to an available port in your shell before starting Compose.
+
+### 6.2 Container Configuration
+
+| Service | Runtime | Connection |
+|---|---|---|
+| `app` | Node.js 22, Express 5 | Browser at [localhost:3100](http://localhost:3100) → container port 3000 |
+| `db` | MySQL 8.4 | Internal address `db:3306`, with no database port published to the host |
+
+The [Dockerfile](app/Dockerfile) installs dependencies from the [lockfile](app/package-lock.json), copies the application to `/app` and starts [app.js](app/app.js) as the Node user. [Compose](compose.yaml) provides the database connection settings. The local demo password can be overridden with `TOP500_DB_PASSWORD` before the first database initialization.
+
+### 6.3 Automatic Database Initialization
+
+On first startup with an empty MySQL volume, the database container runs three files in order.
+
+| Step | File | Result |
+|---|---|---|
+| 1 | [00-prepare.sh](docker/00-prepare.sh) | Copies the read-only TSV into the permitted import directory and shares the server’s public authentication key. |
+| 2 | [top500-etl.sql](top500-etl.sql) | Creates the schema, loads the seven tables and checks the imported rows against the source. |
+| 3 | [02-reader.sql](docker/02-reader.sql) | Grants the application account read-only access to `top500_exam`. |
+
+The health check confirms that the public key exists and the application account can read exactly 9,000 ranking entries over TCP. Compose waits for this check to pass before starting Express.
+
+### 6.4 Persistent Storage
+
+The `mysql-data` volume stores MySQL files. The app mounts `mysql-public` read-only to access the public key. Restarting Compose reuses the database and skips the first-run import.
+
+### 6.5 Managing the Application
+
+Run these commands from the repository root.
+
+| Command | Purpose |
+|---|---|
+| `docker compose up -d` | Start in the background |
+| `docker compose ps` | Check the state of both services |
+| `docker compose logs db` | Review import results or diagnose a failed health check |
+| `docker compose logs app` | Inspect the Express startup and request errors |
+| `docker compose down` | Remove the containers and network while retaining the named volumes |
+
+## 7. Project Structure
+
+```text
+SECIS-final-exam/
+├── README.md
+├── compose.yaml
+├── data.tsv
+├── top500-etl.sql
+├── .gitattributes
+├── .gitignore
+├── docs/
+│   ├── badges/
+│   └── screenshots/
+├── docker/
+│   ├── 00-prepare.sh
+│   └── 02-reader.sql
+└── app/
+    ├── Dockerfile
+    ├── .dockerignore
+    ├── package.json
+    ├── package-lock.json
+    ├── app.js
+    ├── db.js
+    ├── report.js
+    ├── edition-report.js
+    ├── components/
+    ├── queries/
+    ├── routes/
+    └── public/
+        ├── index.html
+        ├── navigation.js
+        └── css/
+            ├── style.css
+            └── dashboard.css
+```
+
+[Routes](app/routes) handle requests, [queries](app/queries) contain SQL, and [components](app/components) render charts, pagination and system details. The [public directory](app/public) contains the layout, navigation and styles. Express serves HTMX from its installed npm package.
+
+## 8. Testing and Verification
+
+### Development checks
+
+| Check | Observed result |
+|---|---|
+| Database import | All seven table counts matched the [expected results](#47-etl-results). All 9,000 entries matched the typed source rows. |
+| Edition Comparison | Checked category counts, system IDs, ranks and ordering across all 153 chronological edition pairs and their result pages. |
+| Supercomputer Details | Checked all 9,000 entries against the TSV, including country mappings and calculated efficiency. |
+| Deployment | A fresh volume initialized automatically. All 28 checks of pages, HTMX responses and static files matched the development app. |
+| Persistence | Restarting the deployment preserved the counts and did not repeat the import. |
+
+### Checks to try after startup
+
+| Action | Expected result in the supplied dataset |
+|---|---|
+| Open **Overview** for November 2026 | 500 systems, 47 countries and 284 sites |
+| Select **Systems by Site** → Taiwan → November 2026 | 11 systems across 7 sites |
+| Select **Search by Rank** → November 2026 → ranks 1–5 | Five rows, including both endpoints |
+| Compare June 2026 with November 2026 | 28 entered, 28 exited and 472 retained |
+| Search **Ranking History** for `180047` and select June 2024 | Rank 1, 8,699,904 cores and 70.3% efficiency |
+
+## 9. References
+
+- [NTUST final examination requirements](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/index1.php) and [supplied TSV dataset](https://yo-1.ct.ntust.edu.tw/Courses/SE/2026Final/data/data.tsv)
+- [TOP500 lists](https://www.top500.org/lists/top500/)
+- [MySQL 8.4 Reference Manual](https://dev.mysql.com/doc/refman/8.4/en/)
+- [Express documentation](https://expressjs.com/) and [HTMX documentation](https://htmx.org/docs/)
+- [Docker Compose documentation](https://docs.docker.com/compose/)
+- [Mermaid entity-relationship diagrams](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)
+
+[Back to top](#top500-explorer)

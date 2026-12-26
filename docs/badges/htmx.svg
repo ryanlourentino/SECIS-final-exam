@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="24" role="img" aria-label="HTMX 2">
+  <title>HTMX 2</title>
+  <rect width="77" height="24" rx="5" fill="#12233e"/>
+  <path fill="#315ac1" d="M52 0h20q5 0 5 5v14q0 5-5 5H52Z"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="26.0" y="16.5">HTMX</text>
+    <text x="64.5" y="16.5">2</text>
+  </g>
+</svg>

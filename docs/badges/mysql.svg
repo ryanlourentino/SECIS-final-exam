@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="24" role="img" aria-label="MySQL 8.4">
+  <title>MySQL 8.4</title>
+  <rect width="94" height="24" rx="5" fill="#12233e"/>
+  <path fill="#10669b" d="M58 0h31q5 0 5 5v14q0 5-5 5H58Z"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="29.0" y="16.5">MySQL</text>
+    <text x="76.0" y="16.5">8.4</text>
+  </g>
+</svg>

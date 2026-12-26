@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="93" height="24" role="img" aria-label="Node.js 22">
+  <title>Node.js 22</title>
+  <rect width="93" height="24" rx="5" fill="#12233e"/>
+  <path fill="#247446" d="M61 0h27q5 0 5 5v14q0 5-5 5H61Z"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="30.5" y="16.5">Node.js</text>
+    <text x="77.0" y="16.5">22</text>
+  </g>
+</svg>

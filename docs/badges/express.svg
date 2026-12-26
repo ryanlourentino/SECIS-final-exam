@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89" height="24" role="img" aria-label="Express 5">
+  <title>Express 5</title>
+  <rect width="89" height="24" rx="5" fill="#12233e"/>
+  <path fill="#495969" d="M64 0h20q5 0 5 5v14q0 5-5 5H64Z"/>
+  <g fill="white" font-family="Verdana,Arial,sans-serif" font-size="12" text-anchor="middle">
+    <text x="32.0" y="16.5">Express</text>
+    <text x="76.5" y="16.5">5</text>
+  </g>
+</svg>
