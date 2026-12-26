@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_USER: explorer
+      MYSQL_PASSWORD: ${TOP500_DB_PASSWORD:-local-exam-demo}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - mysql-public:/var/lib/mysql-files/auth
+      - ./data.tsv:/input/data.tsv:ro
+      - ./docker/00-prepare.sh:/docker-entrypoint-initdb.d/00-prepare.sh:ro
+      - ./top500-etl.sql:/docker-entrypoint-initdb.d/01-top500-etl.sql:ro
+      - ./docker/02-reader.sql:/docker-entrypoint-initdb.d/02-reader.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          test -s /var/lib/mysql-files/auth/public_key.pem &&
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1
+          -u "$$MYSQL_USER" -Nse 'SELECT COUNT(*) FROM top500_exam.ranked_entry'
+          | grep -qx 9000
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+  app:
+    build: ./app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: explorer
+      DB_PASSWORD: ${TOP500_DB_PASSWORD:-local-exam-demo}
+      DB_PUBLIC_KEY_FILE: /run/mysql-public/public_key.pem
+    volumes:
+      - mysql-public:/run/mysql-public:ro
+    ports:
+      - "127.0.0.1:${TOP500_PORT:-3100}:3000"
+
+volumes:
+  mysql-data:
+  mysql-public:
