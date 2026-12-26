@@ -30,13 +30,16 @@ function metric(key, label, href, current, previous) {
     const magnitude = performance
       ? (100 * Math.abs(difference) / previous[key]).toFixed(1) + '%'
       : Math.abs(difference);
-    change = `<small class="${difference > 0 ? 'gain' : 'loss'}" title="Compared with ${editionName(previous)}">
-      ${difference > 0 ? '↑' : '↓'} ${magnitude}</small>`;
+    const compare = `/edition-comparison?earlier_year=${previous.year}&amp;earlier_month=${previous.month}`
+      + `&amp;later_year=${current.year}&amp;later_month=${current.month}`;
+    change = `<a class="metric-change" href="${compare}" aria-label="Compare ${editionName(previous)} and ${editionName(current)}">
+      <small class="${difference > 0 ? 'gain' : 'loss'}" title="Compared with ${editionName(previous)}">
+      ${difference > 0 ? '↑' : '↓'} ${magnitude}</small></a>`;
   }
-  return `<a class="metric" href="${href}">
+  return `<div class="metric">
     <svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>
-    <div><span>${label}</span><div class="metric-value"><strong>${display}</strong>${change}</div></div>
-  </a>`;
+    <div><a class="metric-link" href="${href}"><span>${label}</span></a><div class="metric-value"><strong>${display}</strong>${change}</div></div>
+  </div>`;
 }
 
 function topSystems(rows, href) {
