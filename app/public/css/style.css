@@ -28,8 +28,9 @@ a { color: inherit; text-decoration: none; }
 nav { margin-top: 46px; display: flex; flex-direction: column; gap: 6px; }
 nav a:hover { background: #213858; }
 nav .segments { transform: rotate(90deg); margin: 0 10px 0 4px; }
-nav a { border-radius: 7px; padding: 12px 16px; gap: 13px; font-weight: 600; }
+nav a { border-radius: 7px; padding: 12px 10px; gap: 9px; font-weight: 600; }
 nav a[aria-current] { background: #285fdb; }
+nav svg { flex-shrink: 0; }
 nav i {
   width: 4px;
   height: 11px;
@@ -112,9 +113,17 @@ tbody tr:hover { background: #eef4ff; }
 meter { width: clamp(78px, 9vw, 145px); height: 14px; }
 meter::-webkit-meter-bar { background: #e7edf7; border: 0; }
 meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
+.countries th { text-align: left; }
+.countries th:first-child, .countries td {
+  width: 76px;
+  min-width: 0;
+  text-align: right;
+  color: #52627c;
+}
 @media (max-width: 1100px) {
   aside { position: static; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px; }
   nav { margin: 0; flex-direction: row; flex-wrap: wrap; }
+  nav a { font-size: 14px; }
   main { margin: 0; padding: 24px 16px; }
   th, td { padding: 12px; }
 }

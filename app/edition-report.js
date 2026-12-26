@@ -1,16 +1,10 @@
-const fs = require('node:fs');
-const path = require('node:path');
 const db = require('./db');
+const { sendReport, escapeText } = require('./report');
 
-const template = fs.readFileSync(path.join(__dirname, './public/index.html'), 'utf8');
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 
 function editionName(edition) {
   return dateFormat.format(new Date(edition.year, edition.month - 1));
-}
-
-function escapeText(value) {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long' });
@@ -19,7 +13,7 @@ function filterLink(label, href, active) {
   return `<a href="${href}" hx-get="${href}"${active ? ' aria-current="true"' : ''}>${label}</a>`;
 }
 
-function reportPanel(report, editions, year, selected, results) {
+function editionControls(report, editions, year, selected) {
   const reportPath = report.path;
   const years = [...new Set(editions.map(edition => edition.year))];
   const options = years.map(value =>
@@ -33,27 +27,18 @@ function reportPanel(report, editions, year, selected, results) {
       edition === selected
     )).join('');
 
-  return `<div id="report" hx-target="#report" hx-swap="outerHTML" hx-sync="body:replace">
-    <header class="report-header">
-      <div class="report-intro">
-        <h1>${report.title}</h1>
-        <p>${report.description}</p>
-      </div>
-      <div class="edition-picker">
-        <form action="${reportPath}" method="get" hx-get="${reportPath}" hx-trigger="change, submit">
-          <label for="edition-year">Year</label>
-          <select id="edition-year" name="year">${options}</select>
-          <noscript><button type="submit">Apply year</button></noscript>
-        </form>
-        <div class="month-control">
-          <span id="edition-label">Edition</span>
-          <div class="month-options" role="group" aria-labelledby="edition-label">${months}</div>
-        </div>
-        ${report.allowAll ? `<div class="all-editions">${filterLink('All editions', reportPath, !selected)}</div>` : ''}
-      </div>
-    </header>
-    <div id="results" aria-live="polite">${results}</div>
-  </div>`;
+  return `<div class="edition-picker">
+  <form action="${reportPath}" method="get" hx-get="${reportPath}" hx-trigger="change, submit">
+    <label for="edition-year">Year</label>
+    <select id="edition-year" name="year">${options}</select>
+    <noscript><button type="submit">Apply year</button></noscript>
+  </form>
+  <div class="month-control">
+    <span id="edition-label">Edition</span>
+    <div class="month-options" role="group" aria-labelledby="edition-label">${months}</div>
+  </div>
+  ${report.allowAll ? `<div class="all-editions">${filterLink('All editions', reportPath, !selected)}</div>` : ''}
+</div>`;
 }
 
 function editionReport(report) {
@@ -77,19 +62,8 @@ function editionReport(report) {
       results = await report.results(selected);
     }
 
-    const panel = reportPanel(report, editions, year, selected, results);
-    res.vary('HX-Request');
-    res.vary('HX-Boosted');
-    res.vary('HX-History-Restore-Request');
-    // Navigation and history need the full page, including the active sidebar link.
-    if (req.get('HX-Request') === 'true' && !req.get('HX-Boosted') && !req.get('HX-History-Restore-Request')) {
-      return res.send(panel);
-    }
-
-    res.send(template
-      .replace('<!-- title -->', report.title)
-      .replace(`data-report="${report.key}"`, 'aria-current="page"')
-      .replace('<!-- report -->', () => panel));
+    const controls = editionControls(report, editions, year, selected);
+    sendReport(req, res, report, controls, results);
   };
 }
 
