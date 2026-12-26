@@ -33,7 +33,7 @@ function editionControls(report, editions, year, selected) {
       edition === selected
     )).join('');
 
-  return `<div class="edition-picker">
+  return `<div class="edition-picker"${report.pushUrl ? ' hx-push-url="true"' : ''}>
   ${report.extraControls ? report.extraControls(selected) : ''}
   <form action="${reportPath}" method="get" hx-get="${reportPath}" hx-trigger="change, submit">
     ${hidden}

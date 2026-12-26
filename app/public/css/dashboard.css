@@ -186,3 +186,118 @@ aside {
   body { transition: padding-left .18s ease; }
   aside { transition: width .18s ease, transform .18s ease, visibility .18s; }
 }
+
+/* Overview */
+#report.overview-page { max-width: 1500px; container-type: inline-size; }
+.overview-page .report-header { margin-bottom: 18px; gap: 12px; }
+.overview-page .report-intro { flex: 0 1 auto; }
+.overview-page h1 { font-size: 34px; }
+.overview-page .edition-picker { gap: 14px; }
+.overview, .metrics, .visuals, .leaders { display: grid; gap: 16px; min-width: 0; }
+.overview { grid-template-columns: minmax(0, 1fr); font-variant-numeric: tabular-nums; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.visuals { grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr); }
+.leaders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.metric, .overview-panel {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px #10264906;
+  padding: 16px 18px;
+}
+.metric { display: flex; align-items: center; gap: 16px; }
+.metric:hover, a.overview-panel:hover { border-color: #91b8ff; }
+.metric svg {
+  width: 32px;
+  flex: none;
+  stroke: #165cf1;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.metric span { font-weight: 600; }
+.metric-value { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; row-gap: 0; }
+.metric strong { font-size: clamp(26px, 2.5vw, 36px); letter-spacing: -1px; line-height: 1.25; }
+.metric small { font-size: 13px; white-space: nowrap; }
+.overview-panel h2 { padding: 0; line-height: 1.25; font-size: 19px; }
+.axis-name { color: var(--muted); margin-top: 4px; font-size: 12px; }
+.trend { position: relative; height: 158px; margin: 17px 12px 28px 34px; user-select: none; }
+.trend svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trend-tick, .trend-years span { position: absolute; font-size: 12px; color: var(--muted); }
+.trend-tick { width: 100%; text-indent: -32px; line-height: 0; border-bottom: 1px solid #e3eaf3; }
+.trend-years span { top: calc(100% + 7px); transform: translateX(-50%); }
+.point { position: absolute; padding: 8px; transform: translate(-50%, 50%); }
+.point::before {
+  content: ""; display: block; width: 8px; height: 8px; border-radius: 50%;
+  background: white; border: 2px solid #185fee; box-sizing: border-box;
+}
+.point[aria-current]::before, .point:hover::before, .point:focus-visible::before {
+  background: #185fee; box-shadow: 0 0 0 4px #185fee32;
+}
+.point span { display: none; }
+.point:hover, .point:focus-visible { z-index: 2; }
+.point:hover span, .point:focus-visible span {
+  display: block; position: absolute; bottom: 100%; white-space: nowrap; pointer-events: none;
+  background: var(--navy); color: white; font-size: 12px; border-radius: 6px; padding: 6px 9px;
+}
+.point.left span { left: 0; }
+.point.center span { left: 50%; transform: translateX(-50%); }
+.point.right span { right: 0; }
+.distribution { display: flex; align-items: center; justify-content: space-around; gap: 16px; margin-top: 14px; min-height: 204px; }
+.distribution svg { width: 47%; max-width: 200px; user-select: none; }
+.distribution text { font-weight: 700; font-size: 15px; fill: var(--ink); }
+.distribution ul { flex: 1; max-width: 214px; padding: 0; margin: 0; }
+.distribution li { display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 13px; }
+.distribution i { width: 11px; height: 11px; border-radius: 3px; }
+.distribution strong { margin-left: auto; }
+.leaders h2 { margin-bottom: 10px; }
+.bar-row { display: grid; grid-template-columns: 30% 1fr 32px; gap: 10px; align-items: center; min-height: 26px; font-size: 13px; }
+.bar-row span:first-child { text-align: right; overflow-wrap: anywhere; }
+.bar-row strong { text-align: right; font-weight: 600; }
+.bar-track { display: block; background: #eff3f9; border-radius: 3px; }
+.bar-track i { display: block; border-radius: inherit; height: 12px; background: #185fee; }
+.makers .bar-track i { background: #00a99a; }
+a.bar-row:hover, .top-systems h2 a:hover { color: var(--blue); text-decoration: underline; }
+.top-systems h2 { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.top-systems h2 a { color: var(--blue); font-size: 14px; white-space: nowrap; letter-spacing: 0; }
+.top-systems table { text-align: left; }
+.top-systems th, .top-systems td { padding: 7px 12px; white-space: normal; overflow-wrap: anywhere; }
+.top-systems th:first-child { width: 10%; min-width: 55px; font-weight: 600; }
+.top-systems td:nth-child(2) { width: 36%; }
+@container (max-width: 1040px) {
+  .metric { gap: 10px; padding: 13px; }
+  .metric svg { width: 24px; }
+  .metric strong { font-size: 26px; }
+  .metric span { font-size: 13px; }
+  .metric-value { gap: 5px; }
+  .trend-years span:nth-child(even) { display: none; }
+}
+@container (max-width: 870px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visuals { grid-template-columns: minmax(0, 1fr); }
+  .distribution { min-height: 0; }
+  .distribution svg { max-width: 178px; }
+  .bar-row { grid-template-columns: 35% 1fr 28px; gap: 6px; }
+}
+@container (max-width: 660px) {
+  .leaders { grid-template-columns: minmax(0, 1fr); }
+  .overview, .metrics, .visuals, .leaders { gap: 10px; }
+  .overview-panel { padding: 14px; }
+  .overview-panel h2 { font-size: 17px; }
+  .overview-page h1 { font-size: 26px; }
+  .top-systems table { min-width: 590px; }
+  .point { padding: 3px; }
+  .point:hover span, .point:focus-visible span { white-space: normal; width: 146px; }
+}
+@container (max-width: 450px) {
+  .metric { position: relative; align-items: flex-start; padding: 12px; }
+  .metric svg { position: absolute; top: 13px; right: 9px; width: 17px; }
+  .metric span { display: block; margin-right: 19px; font-size: 12px; }
+  .metric strong { font-size: 23px; }
+  .metric small { font-size: 11px; }
+  .distribution { gap: 10px; }
+  .distribution li { font-size: 12px; gap: 5px; }
+  .distribution svg { width: 44%; }
+}

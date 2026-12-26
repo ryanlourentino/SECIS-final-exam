@@ -8,11 +8,11 @@ function escapeText(value) {
 }
 
 function sendReport(req, res, report, controls, results) {
-  const panel = `<div id="report" hx-target="#report" hx-swap="outerHTML" hx-sync="body:replace">
+  const panel = `<div id="report" class="${report.key}-page" hx-target="#report" hx-swap="outerHTML" hx-sync="body:replace">
     <header class="report-header">
       <div class="report-intro">
         <h1>${report.title}</h1>
-        <p>${report.description}</p>
+        ${report.description ? `<p>${report.description}</p>` : ''}
       </div>
       ${controls}
     </header>

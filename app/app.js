@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const overview = require('./routes/overview');
 const region = require('./routes/region');
 const segment = require('./routes/segment');
 const continent = require('./routes/continent');
@@ -9,7 +10,7 @@ const { history, search } = require('./routes/history');
 
 const app = express();
 
-app.get('/', (req, res) => res.redirect('/rmax-by-region'));
+app.get(['/', '/overview'], overview);
 app.get('/rmax-by-region', region);
 app.get('/systems-by-segment', segment);
 app.get('/countries-by-continent', continent);
