@@ -3,6 +3,7 @@ const path = require('node:path');
 const region = require('./routes/region');
 const segment = require('./routes/segment');
 const continent = require('./routes/continent');
+const site = require('./routes/site');
 
 const app = express();
 
@@ -10,6 +11,7 @@ app.get('/', (req, res) => res.redirect('/rmax-by-region'));
 app.get('/rmax-by-region', region);
 app.get('/systems-by-segment', segment);
 app.get('/countries-by-continent', continent);
+app.get('/systems-by-site', site);
 app.get('/htmx.min.js', (req, res) => {
   res.sendFile(require.resolve('htmx.org/dist/htmx.min.js'));
 });

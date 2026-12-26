@@ -120,6 +120,12 @@ meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
   text-align: right;
   color: #52627c;
 }
+.sites h2 { padding-bottom: 4px; }
+.sites p { margin: 0 24px 18px; color: #52627c; }
+.sites th:first-child { width: 94px; min-width: 85px; }
+.sites td:first-child { text-align: left; color: #52627c; }
+.sites th:nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+#site-country { max-width: 100%; }
 @media (max-width: 1100px) {
   aside { position: static; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px; }
   nav { margin: 0; flex-direction: row; flex-wrap: wrap; }
@@ -132,6 +138,11 @@ meter::-webkit-meter-optimum-value { background: #3978eb; border-radius: 8px; }
   .report-header { padding: 16px; }
   .edition-picker { justify-content: flex-start; gap: 10px 14px; margin-left: 0; }
   h2 { padding: 16px 12px; }
+  .sites p { margin-inline: 12px; }
+  .sites th:last-child { white-space: normal; overflow-wrap: anywhere; }
+  .sites th:nth-child(2) { min-width: 115px; }
+  .sites th:first-child { width: 64px; min-width: 64px; }
+  .sites td, .sites th { padding: 12px 8px; }
   table { font-size: 14px; }
   th:first-child { min-width: 140px; }
 }
